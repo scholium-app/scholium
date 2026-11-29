@@ -50,6 +50,7 @@ Typst 编译、LaTeX 整编与 rtex 共用一个 Sandbox 产品执行路径；�
 无挂载 helper 经 SCM_RIGHTS 交付输出目录 fd，宿主 ACK 前完成有界恢复；helper 设置继承的
 NO_NEW_PRIVS/seccomp，拒绝挂载与 namespace syscalls，随后 exec 原受信命令。
 宿主仅 capability 读取 live 文件或在整编结束后双预算复制普通文件，后续 pass 恢复有界状态。
+常驻 rtex 取消或重启时通过 `cancel_and_discard_output` 回收进程并检查配额。快照中的资源链接随会话卷释放。
 复制拒绝链接和设备文件，省略会话 socket/FIFO；可信固定文档的缓存预热单独从私有卷发布缓存。
 宿主复制目录深度最多 128 层，超过时返回有界配置错误。
 机制和安装 helper 要求见 [ADR 0058](../adr/ADR-0058-output-quota-decoder-boundary.md)。其他平台不提供无隔离降级。

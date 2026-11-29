@@ -94,11 +94,28 @@ impl SandboxProcess {
         self.child.id()
     }
 
-    /// Kill all descendants, including stopped processes, and reap the supervisor.
+    /// Kill all descendants, reap the supervisor, and copy the bounded output to the host.
     ///
     /// # Errors
-    /// Reports failures to contact the cgroup supervisor or reap the child.
+    /// Reports shutdown, quota or output-copy failures.
     pub async fn cancel(&mut self) -> Result<(), BuildError> {
+        self.stop().await?;
+        self.volume.export(&self.work)
+    }
+
+    /// Stop a live session whose outputs have already been read from the private volume.
+    ///
+    /// # Errors
+    /// Reports shutdown failures or an exhausted output quota.
+    pub async fn cancel_and_discard_output(&mut self) -> Result<(), BuildError> {
+        self.stop().await?;
+        if self.volume.full() {
+            return Err(BuildError::OutputQuota);
+        }
+        Ok(())
+    }
+
+    async fn stop(&mut self) -> Result<(), BuildError> {
         let control = scope_kill(&self.scope);
         let result = tokio::time::timeout(CONTROL_TIMEOUT, control).await;
         self.kill_group();
@@ -108,7 +125,6 @@ impl SandboxProcess {
             .map_err(|_| BuildError::Timeout("reap sandbox"))??;
         result.map_err(|_| BuildError::Timeout("kill cgroup"))??;
         self.monitor.abort();
-        self.volume.export(&self.work)?;
         Ok(())
     }
 
