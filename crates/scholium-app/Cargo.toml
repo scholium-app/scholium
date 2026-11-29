@@ -10,7 +10,7 @@ publish = false
 time = { version = "=0.3.55", features = ["local-offset"] }
 scholium-latex = { path = "../scholium-latex", version = "0.1.0" }
 scholium-build = { path = "../scholium-build", version = "0.1.0" }
-tokio = { version = "=1.53.3", features = ["rt", "time", "sync", "macros"] }
+tokio = { version = "=1.54.1", features = ["rt", "time", "sync", "macros"] }
 tempfile = "=3.27.0"
 scholium-math-input = { path = "../scholium-math-input", version = "0.1.0" }
 toml = "=0.8.23"
@@ -19,8 +19,8 @@ scholium-session = { path = "../scholium-session", version = "0.1.0" }
 eframe.workspace = true
 unicode-segmentation = "=1.13.3"
 fluent-bundle = "=0.16.0"
-thiserror = "=2.0.20"
-serde_json = "=1.0.151"
+thiserror = "=2.0.21"
+serde_json = "=1.0.154"
 # Icon rasterizer and font database: already in the graph through typst-render / typst-kit.
 resvg = { version = "=0.47.0", default-features = false }
 fontdb = "=0.23.0"
