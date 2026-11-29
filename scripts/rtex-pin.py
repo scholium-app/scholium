@@ -166,6 +166,11 @@ def evaluate(args, evidence, report):
         folder = evidence/name
         folder.mkdir()
         argv = [sys.executable, str(EVAL/script), '--clone', str(clone), '--evidence', str(folder), *extra]
+        if name == 'e2' and args.private_loopback:
+            # Keep unrelated host clients off the control listener. The document sandbox
+            # still creates its own network namespace inside this one.
+            argv = ['systemd-run', '--user', '--wait', '--pipe', '--collect',
+                    '--property=PrivateNetwork=yes', '--working-directory', str(ROOT), '--', *argv]
         return run(name, argv), folder
     code, folder = driver('e2', 'negative.py', ['--run-id', stamp+'-e2'])
     report['E2'] = code == 0 and e2_passed(load(folder/'negative-summary.json'))
@@ -195,6 +200,8 @@ def main():
     parser.add_argument('--cache', type=Path, default=Path.home()/'.cache/scholium-eval')
     parser.add_argument('--evidence', type=Path, help='new evidence directory (default: external cache)')
     parser.add_argument('--run-id')
+    parser.add_argument('--private-loopback', action='store_true',
+                        help='isolate the E2 host controls and listener on a private loopback network')
     args = parser.parse_args()
     report = {'E1':False,'E2':False,'E8':False,'pin_updated':False}
     evidence = (args.evidence or args.cache/f'rtex-pin-evidence-{time.time_ns()}').resolve()

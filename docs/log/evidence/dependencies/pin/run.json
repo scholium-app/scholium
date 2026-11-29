@@ -1,0 +1,170 @@
+{
+  "E1": true,
+  "E2": true,
+  "E8": true,
+  "pin_updated": true,
+  "candidate": "ac672184eb3b90d13576bdea3df5912c4fe4a480",
+  "previous_pin": {
+    "repository": "https://github.com/HenryXiaoYang/realtime-tex",
+    "branch": "main",
+    "commit": "531e2c6b32a09d33be58f6be1301fe8f793411cd"
+  },
+  "clone": "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480",
+  "lock_sha256": "128dca8fe579af9bdb2caeabc60b0efe2ed8fe85ba5c15312600f7d174e41122",
+  "commands": [
+    {
+      "name": "build",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/Cargo.toml"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "e1-licenses-sources",
+      "argv": [
+        "cargo",
+        "deny",
+        "--locked",
+        "--manifest-path",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/Cargo.toml",
+        "--config",
+        "/home/ation_ciger/Projects/Mogan/scholium/deny.toml",
+        "check",
+        "--show-stats",
+        "licenses",
+        "sources"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "e1-bans",
+      "argv": [
+        "cargo",
+        "deny",
+        "--locked",
+        "--manifest-path",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/Cargo.toml",
+        "--config",
+        "/home/ation_ciger/Projects/Mogan/scholium/deny.toml",
+        "check",
+        "--show-stats",
+        "bans"
+      ],
+      "exit": 2
+    },
+    {
+      "name": "e1-advisories",
+      "argv": [
+        "cargo",
+        "deny",
+        "--locked",
+        "--manifest-path",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/Cargo.toml",
+        "--config",
+        "/home/ation_ciger/Projects/Mogan/scholium/deny.toml",
+        "check",
+        "--show-stats",
+        "advisories"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "e2",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--wait",
+        "--pipe",
+        "--collect",
+        "--property=PrivateNetwork=yes",
+        "--working-directory",
+        "/home/ation_ciger/Projects/Mogan/scholium",
+        "--",
+        "/usr/bin/python3",
+        "/home/ation_ciger/Projects/Mogan/scholium/spikes/rtex-eval/negative.py",
+        "--clone",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480",
+        "--evidence",
+        "/tmp/scholium-deps-ac672184/pin/e2",
+        "--run-id",
+        "deps-ac672184-private-e2"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "config-build",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "/home/ation_ciger/.cache/scholium-eval/deps-ac672184-private-config-src/Cargo.toml",
+        "--target-dir",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/target",
+        "--bin",
+        "rtex-pass-config-eval"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "e8",
+      "argv": [
+        "/usr/bin/python3",
+        "/home/ation_ciger/Projects/Mogan/scholium/spikes/rtex-eval/e8_faults.py",
+        "--clone",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480",
+        "--evidence",
+        "/tmp/scholium-deps-ac672184/pin/e8",
+        "--run-id",
+        "deps-ac672184-private-e8",
+        "--binary",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/target/release/rtex-pass-config-eval",
+        "--pass-timeout-ms",
+        "8000"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "e8-passes",
+      "argv": [
+        "/usr/bin/python3",
+        "/home/ation_ciger/Projects/Mogan/scholium/spikes/rtex-eval/v006_pass_faults.py",
+        "--clone",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480",
+        "--evidence",
+        "/tmp/scholium-deps-ac672184/pin/e8-passes",
+        "--binary",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480/target/release/rtex-pass-config-eval",
+        "--work",
+        "/home/ation_ciger/.cache/scholium-eval/deps-ac672184-private-passes"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "e8-cli",
+      "argv": [
+        "/usr/bin/python3",
+        "/home/ation_ciger/Projects/Mogan/scholium/spikes/rtex-eval/e8_faults.py",
+        "--clone",
+        "/home/ation_ciger/.cache/scholium-eval/rtex-ac672184eb3b90d13576bdea3df5912c4fe4a480",
+        "--evidence",
+        "/tmp/scholium-deps-ac672184/pin/e8-cli",
+        "--run-id",
+        "deps-ac672184-private-cli",
+        "--only",
+        "malformed"
+      ],
+      "exit": 0
+    }
+  ],
+  "config_lock_sha256": "128dca8fe579af9bdb2caeabc60b0efe2ed8fe85ba5c15312600f7d174e41122",
+  "helper_source_sha256": "b6f7d4e8121e1790055d34274f36c21904e273d25cd09c98da6be387141b093d",
+  "helper_binary_sha256": "23df4b1f55d8b454ae6ee59b123334931d3b773a3d1ac7f377600fc74b49b4db"
+}
