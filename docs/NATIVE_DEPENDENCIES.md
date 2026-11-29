@@ -11,7 +11,7 @@
 
 | 依赖 | 版本 | 许可 | 用途 | 引入路径 |
 |---|---|---|---|---|
-| [libsqlite3-sys](https://github.com/rusqlite/rusqlite)（系统 libsqlite3） | 0.35.0 | MIT（捆绑的 sqlite3 为 Public Domain） | 会话持久化：scholium-storage 经 rusqlite 0.37 链接系统 libsqlite3（ADR 0028） | `scholium-storage` → `rusqlite` → `libsqlite3-sys`（非 bundled，pkg-config 链接系统库） |
+| [libsqlite3-sys](https://github.com/rusqlite/rusqlite)（系统 libsqlite3） | 0.40.0 | MIT（捆绑的 sqlite3 为 Public Domain） | 会话持久化：scholium-storage 经 rusqlite 0.43 链接系统 libsqlite3（ADR 0028） | `scholium-storage` → `rusqlite` → `libsqlite3-sys`（非 bundled，pkg-config 链接系统库） |
 | [psm](https://github.com/rust-lang/stacker/) | 0.1.32 | MIT OR Apache-2.0 | 可移植栈操作：为深递归提供独立栈（避免解析深文档时栈溢出） | `typst` → `typst-eval` → `stacker` 0.1.25 → `psm` |
 
 **ABI**：`psm` 对外的 ABI 只有 Rust 侧的 `psm::on_stack` / `Stack`；其内部按平台编译一小段
@@ -96,7 +96,8 @@ TeX 自身的配置**挡不住**读取项目外文件（`\openin` 在默认配�
 `SessionStore` 内单线程使用，未跨线程共享连接。
 
 **销毁顺序**：Connection Drop 即 sqlite3_close_v2；WAL 副文件由 SQLite 自身管理。
-**构建记录**：pkg-config 解析系统 sqlite3 3.53.4（Arch Linux），无本地编译。
+libsqlite3-sys 0.40.0 通过 pkg-config 查找 SQLite 3.45.3 或更高版本。
+本次在 Arch Linux 上解析到系统 SQLite 3.54.1，`ldd target/debug/scholium-app` 确认链接系统 `libsqlite3.so.0`。
 
 WASM 路线不链接本依赖；浏览器存储适配另行验证（ADR 0028 保留 redb 候选）。
 

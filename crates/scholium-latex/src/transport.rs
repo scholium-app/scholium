@@ -143,7 +143,7 @@ enum Process {
 impl Process {
     async fn cancel(&mut self) -> Result<(), LatexError> {
         match self {
-            Self::Sandbox(process) => process.cancel().await?,
+            Self::Sandbox(process) => process.cancel_and_discard_output().await?,
             #[cfg(test)]
             Self::Fake(child) => {
                 if let Some(pid) = child.id() {

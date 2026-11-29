@@ -15,47 +15,28 @@ async fn native_snapshot_links_resolve_but_cannot_write_back_to_readonly_project
     let project = tempfile::tempdir().expect("project");
     let work = tempfile::tempdir().expect("build");
     resources(project.path());
-    std::fs::write(project.path().join("main.tex"), "\\documentclass{article}\n\\begin{document}\nOrdinary paragraph for a snapshot with linked resources.\n\\end{document}\n").expect("source");
+    host_positive_control().await;
+    std::fs::write(
+        project.path().join("main.tex"),
+        probe("/work/build/src", false),
+    )
+    .expect("source");
     let source = SourceSession::open(project.path(), "main.tex").expect("source session");
     let mut live = LiveSession::start(source, sandbox.clone(), work.path(), LiveConfig::default())
         .await
         .expect("live");
     first_layout(&mut live).await;
-    let snapshot = work.path().join("build/src");
-    assert_eq!(
-        std::fs::read_link(snapshot.join("plain.txt")).expect("upstream linked file"),
-        Path::new("/project/plain.txt")
+    // Each launch owns its own quota volume. Read the completed pass log before cancellation.
+    let log = sandbox
+        .read_output(work.path(), Path::new("build/bg/main.log"), 1024 * 1024)
+        .expect("completed pass log");
+    assert!(
+        String::from_utf8_lossy(&log)
+            .lines()
+            .any(|line| line.starts_with("T38-LINK-PROBE-PASS"))
     );
-    assert_eq!(
-        std::fs::read_link(snapshot.join("assets")).expect("upstream linked directory"),
-        Path::new("/project/assets")
-    );
-    live.cancel()
-        .await
-        .expect("cancel live before isolated probe");
-
-    host_positive_control().await;
-    std::fs::write(
-        project.path().join("probe.tex"),
-        probe("/work/build/src", false),
-    )
-    .expect("sandbox probe");
-    let output = sandbox
-        .run(
-            project.path(),
-            work.path(),
-            &[
-                "/usr/bin/lualatex".into(),
-                "-interaction=nonstopmode".into(),
-                "-halt-on-error".into(),
-                "-output-directory=/work".into(),
-                "/project/probe.tex".into(),
-            ],
-            Duration::from_secs(30),
-        )
-        .await
-        .expect("read must work and write must fail through real upstream snapshot links");
-    assert!(String::from_utf8_lossy(&output).contains("T38-LINK-PROBE-PASS"));
+    live.cancel().await.expect("cancel live");
+    assert!(!work.path().join("build").exists());
     for resource in ["plain.txt", "assets/protected.txt"] {
         assert_eq!(
             std::fs::read_to_string(project.path().join(resource)).expect("readonly original"),
@@ -155,7 +136,13 @@ fn resources(project: &Path) {
 }
 fn probe(root: &str, writable: bool) -> String {
     let expected = if writable { "true" } else { "false" };
+    let check_targets = if writable {
+        ""
+    } else {
+        "assert(lfs.symlinkattributes('/work/build/src/plain.txt', 'target') == '/project/plain.txt') \
+         assert(lfs.symlinkattributes('/work/build/src/assets', 'target') == '/project/assets')"
+    };
     format!(
-        "\\documentclass{{article}}\n\\begin{{document}}Probe.\n\\directlua{{for _,name in ipairs({{'plain.txt','assets/protected.txt'}}) do local p='{root}/'..name local f=assert(io.open(p,'r')) assert(f:read('a')=='protected') f:close() local w=io.open(p,'w') assert((w and true or false)=={expected}) if w then w:write('escaped') w:close() end end texio.write_nl('T38-LINK-PROBE-PASS')}}\n\\end{{document}}\n"
+        "\\documentclass{{article}}\n\\begin{{document}}Probe.\n\\directlua{{{check_targets} for _,name in ipairs({{'plain.txt','assets/protected.txt'}}) do local p='{root}/'..name local f=assert(io.open(p,'r')) assert(f:read('a')=='protected') f:close() local w=io.open(p,'w') assert((w and true or false)=={expected}) if w then w:write('escaped') w:close() end end texio.write_nl('T38-LINK-PROBE-PASS')}}\n\\end{{document}}\n"
     )
 }
